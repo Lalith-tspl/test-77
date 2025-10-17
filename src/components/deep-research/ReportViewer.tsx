@@ -121,14 +121,7 @@ export function ReportViewer({
         {/* Main Content */}
         <div className="flex-1 p-6 max-h-[600px] overflow-y-auto">
           {isPreviewMode ? (
-            <div className="prose prose-sm dark:prose-invert max-w-none
-              [&_h1]:font-bold [&_h1]:text-3xl [&_h1]:mb-4
-              [&_h2]:font-bold [&_h2]:text-2xl [&_h2]:mb-3 [&_h2]:mt-6
-              [&_h3]:font-bold [&_h3]:text-xl [&_h3]:mb-2 [&_h3]:mt-4
-              [&_p]:font-normal [&_p]:text-base [&_p]:leading-relaxed
-              [&_li]:font-normal [&_li]:text-base
-              [&_strong]:font-semibold
-            ">
+            <div className="prose prose-sm dark:prose-invert max-w-none">
               <ReactMarkdown remarkPlugins={[remarkGfm]}>
                 {markdown}
               </ReactMarkdown>

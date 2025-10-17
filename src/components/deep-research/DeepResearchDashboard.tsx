@@ -100,14 +100,14 @@ export function DeepResearchDashboard() {
     ]);
 
     try {
-      // Use streaming endpoint for real-time progress
-      const response = await fetch("/api/deep-research/multi-agent-stream", {
+      // Always use LangChain multi-agent system
+      const response = await fetch("/api/deep-research/langchain-stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ 
           topic: userMessage,
-          topK: 3,
-          nSections: 5
+          topK: 3,  // Reduced from 5 to save tokens
+          nSections: 3  // Reduced from 5 to save tokens
         }),
       });
 
@@ -117,9 +117,9 @@ export function DeepResearchDashboard() {
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
+      let data: any = null;
       let markdownChunks: string[] = [];
       let metadata: any = null;
-      let completed = false;
 
       while (true) {
         const { done, value } = await reader.read();
@@ -162,7 +162,7 @@ export function DeepResearchDashboard() {
               } else if (eventData.type === "markdown_chunk") {
                 markdownChunks.push(eventData.chunk);
               } else if (eventData.type === "complete") {
-                completed = true;
+                data = eventData.report;
                 setTasks(prev => prev.map(t => ({ ...t, status: 'completed', progress: 100 })));
                 setCurrentPhase("Research complete!");
                 setOverallProgress(100);
@@ -176,21 +176,47 @@ export function DeepResearchDashboard() {
         }
       }
 
-      if (!completed) {
-        throw new Error("Stream ended without completion signal");
-      }
-      
       // Combine markdown chunks
       const fullReport = markdownChunks.join("");
       
-      console.log("✅ Report assembled:", { length: fullReport.length, chunks: markdownChunks.length });
+      if (!fullReport) {
+        throw new Error("No markdown content received from stream");
+      }
       
-      if (fullReport) {
-        setGeneratedReport(fullReport);
-        setWordCount(metadata?.wordCount || 0);
-        setPmidCount(metadata?.paperCount || 0);
-      } else {
-        throw new Error("Report generated but markdown is empty");
+      setGeneratedReport(fullReport);
+      setWordCount(metadata?.wordCount || 0);
+      setPmidCount(metadata?.paperCount || 0);
+      
+      // Build sources from sections if available
+      const allSources: ResearchSource[] = [];
+      if (data && data.sections) {
+        data.sections.forEach((section: any) => {
+          section.papers.forEach((paper: any) => {
+            allSources.push({
+              title: paper.Title || paper.title || "Untitled",
+              url: `https://pubmed.ncbi.nlm.nih.gov/${paper.PMID || paper.pmid}/`,
+              snippet: "Research article from PubMed",
+            });
+          });
+        });
+        setSources(allSources);
+      }
+      
+      // Auto-save to files
+      try {
+        await fetch("/api/files/save", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            type: "deep-research",
+            content: fullReport,
+            sources: allSources,
+            title: userMessage || "Untitled Research",
+          }),
+        });
+        console.log("✅ Report auto-saved to files");
+      } catch (error) {
+        console.error("Error auto-saving report:", error);
       }
       
       // Hide progress after 2 seconds

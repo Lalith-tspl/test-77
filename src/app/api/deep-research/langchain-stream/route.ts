@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { auth } from "@/server/auth";
-import { LangChainPubMedResearchService } from "@/lib/deep-research/langchain-pubmed-research";
+import { LangChainResearchService } from "@/lib/deep-research/langchain-research";
 
 export const maxDuration = 300; // 5 minutes
 export const runtime = "nodejs";
@@ -27,20 +27,20 @@ export async function POST(req: NextRequest) {
   const stream = new ReadableStream({
     async start(controller) {
       try {
-        const service = new LangChainPubMedResearchService(apiKey);
+        const service = new LangChainResearchService(apiKey);
 
         // Send initial message
         controller.enqueue(
           encoder.encode(
             `data: ${JSON.stringify({
               type: "start",
-              message: "Starting LangChain multi-agent research...",
+              message: "🔗 Starting LangChain-powered research...",
               progress: 0,
             })}\n\n`
           )
         );
 
-        const report = await service.generateReport({
+        const report = await service.generateResearch({
           topic,
           topK,
           nSections,
@@ -58,16 +58,51 @@ export async function POST(req: NextRequest) {
         });
 
         // Format as markdown
-        const markdown = LangChainPubMedResearchService.formatAsMarkdown(report);
+        const markdown = LangChainResearchService.formatAsMarkdown(report);
 
-        // Send complete message with report
+        // Send metadata first (small)
+        controller.enqueue(
+          encoder.encode(
+            `data: ${JSON.stringify({
+              type: "metadata",
+              metadata: report.metadata,
+            })}\n\n`
+          )
+        );
+
+        // Send markdown in chunks (avoid SSE size limit)
+        const chunkSize = 50000; // 50KB chunks
+        for (let i = 0; i < markdown.length; i += chunkSize) {
+          const chunk = markdown.slice(i, i + chunkSize);
+          const isLast = i + chunkSize >= markdown.length;
+          
+          controller.enqueue(
+            encoder.encode(
+              `data: ${JSON.stringify({
+                type: "markdown_chunk",
+                chunk,
+                isLast,
+              })}\n\n`
+            )
+          );
+        }
+
+        // Send complete signal
         controller.enqueue(
           encoder.encode(
             `data: ${JSON.stringify({
               type: "complete",
               report: {
-                ...report,
-                markdown,
+                title: report.title,
+                sections: report.sections.map(s => ({
+                  heading: s.heading,
+                  papers: s.papers.map(p => ({
+                    PMID: p.PMID,
+                    Title: p.Title,
+                    citationNum: p.citationNum,
+                  }))
+                })),
+                metadata: report.metadata,
               },
             })}\n\n`
           )
@@ -75,6 +110,7 @@ export async function POST(req: NextRequest) {
 
         controller.close();
       } catch (error) {
+        console.error("LangChain research error:", error);
         controller.enqueue(
           encoder.encode(
             `data: ${JSON.stringify({

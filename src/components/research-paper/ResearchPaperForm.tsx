@@ -28,13 +28,13 @@ export function ResearchPaperForm() {
   const [overallProgress, setOverallProgress] = useState(0);
   const [currentPhase, setCurrentPhase] = useState("");
   const [progressSteps, setProgressSteps] = useState<ProgressStep[]>([
-    { name: 'Initializing Deep Research Agent', description: 'Setting up research environment', status: 'pending', progress: 0 },
+    { name: 'Planning Paper Structure', description: 'Generating title, keywords, and sections', status: 'pending', progress: 0 },
     { name: 'Searching PubMed Database', description: 'Finding medical research articles', status: 'pending', progress: 0 },
-    { name: 'Searching arXiv Repository', description: 'Finding STEM research papers', status: 'pending', progress: 0 },
-    { name: 'Web Search Analysis', description: 'Gathering additional sources', status: 'pending', progress: 0 },
-    { name: 'Generating Paper Sections', description: 'Writing comprehensive content', status: 'pending', progress: 0 },
-    { name: 'Applying Citation Format', description: 'Formatting references and citations', status: 'pending', progress: 0 },
-    { name: 'Final Processing', description: 'Validating and formatting output', status: 'pending', progress: 0 },
+    { name: 'Analyzing Research Papers', description: 'Processing and synthesizing findings', status: 'pending', progress: 0 },
+    { name: 'Writing Introduction', description: 'Generating academic introduction', status: 'pending', progress: 0 },
+    { name: 'Generating Main Sections', description: 'Writing comprehensive content', status: 'pending', progress: 0 },
+    { name: 'Writing Methodology & Results', description: 'Generating methodology and results sections', status: 'pending', progress: 0 },
+    { name: 'Final Assembly', description: 'Assembling abstract, discussion, and conclusion', status: 'pending', progress: 0 },
   ]);
 
   // Auto-fill topic from localStorage
@@ -56,107 +56,150 @@ export function ResearchPaperForm() {
 
     // Reset progress steps
     setProgressSteps([
-      { name: 'Initializing Deep Research Agent', description: 'Setting up research environment', status: 'pending', progress: 0 },
+      { name: 'Planning Paper Structure', description: 'Generating title, keywords, and sections', status: 'pending', progress: 0 },
       { name: 'Searching PubMed Database', description: 'Finding medical research articles', status: 'pending', progress: 0 },
-      { name: 'Searching arXiv Repository', description: 'Finding STEM research papers', status: 'pending', progress: 0 },
-      { name: 'Web Search Analysis', description: 'Gathering additional sources', status: 'pending', progress: 0 },
-      { name: 'Generating Paper Sections', description: 'Writing comprehensive content', status: 'pending', progress: 0 },
-      { name: 'Applying Citation Format', description: 'Formatting references and citations', status: 'pending', progress: 0 },
-      { name: 'Final Processing', description: 'Validating and formatting output', status: 'pending', progress: 0 },
+      { name: 'Analyzing Research Papers', description: 'Processing and synthesizing findings', status: 'pending', progress: 0 },
+      { name: 'Writing Introduction', description: 'Generating academic introduction', status: 'pending', progress: 0 },
+      { name: 'Generating Main Sections', description: 'Writing comprehensive content', status: 'pending', progress: 0 },
+      { name: 'Writing Methodology & Results', description: 'Generating methodology and results sections', status: 'pending', progress: 0 },
+      { name: 'Final Assembly', description: 'Assembling abstract, discussion, and conclusion', status: 'pending', progress: 0 },
     ]);
 
     try {
-      // Step 1: Initialize
-      setCurrentPhase("Initializing Deep Research Agent...");
-      setProgressSteps(prev => prev.map((s, i) => i === 0 ? { ...s, status: 'in-progress', progress: 50 } : s));
-      setOverallProgress(5);
-      await new Promise(resolve => setTimeout(resolve, 800));
-      setProgressSteps(prev => prev.map((s, i) => i === 0 ? { ...s, status: 'completed', progress: 100 } : s));
-      setOverallProgress(10);
+      // LangChain handles all steps via streaming
+      setCurrentPhase("🎯 Starting LangChain Paper Agent...");
+      setOverallProgress(0);
 
-      // Step 2: PubMed Search
-      if (config.sources.pubmed) {
-        setCurrentPhase("Searching PubMed database for medical research...");
-        setProgressSteps(prev => prev.map((s, i) => i === 1 ? { ...s, status: 'in-progress', progress: 30 } : s));
-        setOverallProgress(15);
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        setProgressSteps(prev => prev.map((s, i) => i === 1 ? { ...s, status: 'in-progress', progress: 70 } : s));
-        setOverallProgress(20);
-        await new Promise(resolve => setTimeout(resolve, 800));
-        setProgressSteps(prev => prev.map((s, i) => i === 1 ? { ...s, status: 'completed', progress: 100 } : s));
-        setOverallProgress(25);
-      } else {
-        setProgressSteps(prev => prev.map((s, i) => i === 1 ? { ...s, status: 'completed', progress: 100 } : s));
-      }
-
-      // Step 3: arXiv Search
-      if (config.sources.arxiv) {
-        setCurrentPhase("Searching arXiv for STEM papers...");
-        setProgressSteps(prev => prev.map((s, i) => i === 2 ? { ...s, status: 'in-progress', progress: 40 } : s));
-        setOverallProgress(30);
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        setProgressSteps(prev => prev.map((s, i) => i === 2 ? { ...s, status: 'completed', progress: 100 } : s));
-        setOverallProgress(35);
-      } else {
-        setProgressSteps(prev => prev.map((s, i) => i === 2 ? { ...s, status: 'completed', progress: 100 } : s));
-      }
-
-      // Step 4: Web Search
-      if (config.sources.web) {
-        setCurrentPhase("Analyzing web sources...");
-        setProgressSteps(prev => prev.map((s, i) => i === 3 ? { ...s, status: 'in-progress', progress: 50 } : s));
-        setOverallProgress(40);
-        await new Promise(resolve => setTimeout(resolve, 800));
-        setProgressSteps(prev => prev.map((s, i) => i === 3 ? { ...s, status: 'completed', progress: 100 } : s));
-        setOverallProgress(45);
-      } else {
-        setProgressSteps(prev => prev.map((s, i) => i === 3 ? { ...s, status: 'completed', progress: 100 } : s));
-      }
-
-      // Step 5: Generate Paper (actual API call)
-      setCurrentPhase("Generating paper sections with AI...");
-      setProgressSteps(prev => prev.map((s, i) => i === 4 ? { ...s, status: 'in-progress', progress: 20 } : s));
-      setOverallProgress(50);
-
-      const response = await fetch("/api/research-paper/generate", {
+      // Use enhanced academic paper endpoint with citation style
+      const response = await fetch("/api/research-paper/academic-stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(config),
+        body: JSON.stringify({
+          topic: config.topic,
+          citationStyle: config.citationStyle,
+          topK: 5,
+          nSections: 5,
+        }),
       });
 
-      setProgressSteps(prev => prev.map((s, i) => i === 4 ? { ...s, progress: 60 } : s));
-      setOverallProgress(70);
-
-      const data = await response.json();
-
-      setProgressSteps(prev => prev.map((s, i) => i === 4 ? { ...s, status: 'completed', progress: 100 } : s));
-      setOverallProgress(80);
-
-      // Step 6: Apply Citations
-      setCurrentPhase(`Applying ${config.citationStyle} citation format...`);
-      setProgressSteps(prev => prev.map((s, i) => i === 5 ? { ...s, status: 'in-progress', progress: 50 } : s));
-      setOverallProgress(85);
-      await new Promise(resolve => setTimeout(resolve, 500));
-      setProgressSteps(prev => prev.map((s, i) => i === 5 ? { ...s, status: 'completed', progress: 100 } : s));
-      setOverallProgress(90);
-
-      // Step 7: Final Processing
-      setCurrentPhase("Finalizing paper...");
-      setProgressSteps(prev => prev.map((s, i) => i === 6 ? { ...s, status: 'in-progress', progress: 50 } : s));
-      setOverallProgress(95);
-      await new Promise(resolve => setTimeout(resolve, 500));
-      setProgressSteps(prev => prev.map((s, i) => i === 6 ? { ...s, status: 'completed', progress: 100 } : s));
-      setOverallProgress(100);
-
-      if (data.success) {
-        setGeneratedPaper(data.paper);
-        setResult(data);
-        setCurrentPhase("Paper generation complete!");
-        setTimeout(() => setShowProgress(false), 2000);
-      } else {
-        alert(`Error: ${data.error || "Failed to generate paper"}`);
-        setShowProgress(false);
+      if (!response.body) {
+        throw new Error("No response body");
       }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let markdownChunks: string[] = [];
+      let metadata: any = null;
+      let paperData: any = null;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        const text = decoder.decode(value);
+        const lines = text.split("\n");
+
+        for (const line of lines) {
+          if (line.startsWith("data: ")) {
+            try {
+              const eventData = JSON.parse(line.slice(6));
+
+              if (eventData.type === "start") {
+                setCurrentPhase(eventData.message);
+              } else if (eventData.type === "progress") {
+                setCurrentPhase(eventData.message);
+                const progress = eventData.progress;
+                setOverallProgress(progress);
+                
+                // Map progress to steps (0-100 → 7 steps)
+                if (progress < 5) {
+                  // Step 0: Planning
+                  setProgressSteps(prev => prev.map((s, i) => 
+                    i === 0 ? { ...s, status: 'in-progress', progress: progress * 20 } : s
+                  ));
+                } else if (progress < 15) {
+                  // Step 1: Searching PubMed
+                  setProgressSteps(prev => prev.map((s, i) => 
+                    i === 0 ? { ...s, status: 'completed', progress: 100 } :
+                    i === 1 ? { ...s, status: 'in-progress', progress: (progress - 5) * 10 } : s
+                  ));
+                } else if (progress < 75) {
+                  // Step 2-4: Analyzing & Writing sections
+                  setProgressSteps(prev => prev.map((s, i) => 
+                    i === 0 || i === 1 ? { ...s, status: 'completed', progress: 100 } :
+                    i === 2 ? { ...s, status: 'in-progress', progress: Math.min(100, (progress - 15) * 1.67) } :
+                    i === 3 ? { ...s, status: progress > 35 ? 'in-progress' : 'pending', progress: Math.max(0, (progress - 35) * 2.5) } :
+                    i === 4 ? { ...s, status: progress > 55 ? 'in-progress' : 'pending', progress: Math.max(0, (progress - 55) * 5) } : s
+                  ));
+                } else if (progress < 90) {
+                  // Step 5: Methodology & Results
+                  setProgressSteps(prev => prev.map((s, i) => 
+                    i < 5 ? { ...s, status: 'completed', progress: 100 } :
+                    i === 5 ? { ...s, status: 'in-progress', progress: (progress - 75) * 6.67 } : s
+                  ));
+                } else {
+                  // Step 6: Final Assembly
+                  setProgressSteps(prev => prev.map((s, i) => 
+                    i < 6 ? { ...s, status: 'completed', progress: 100 } :
+                    i === 6 ? { ...s, status: 'in-progress', progress: (progress - 90) * 10 } : s
+                  ));
+                }
+              } else if (eventData.type === "metadata") {
+                metadata = eventData.metadata;
+              } else if (eventData.type === "markdown_chunk") {
+                markdownChunks.push(eventData.chunk);
+              } else if (eventData.type === "complete") {
+                paperData = eventData.paper;
+                setProgressSteps(prev => prev.map(s => ({ ...s, status: 'completed', progress: 100 })));
+                setOverallProgress(100);
+              } else if (eventData.type === "error") {
+                throw new Error(eventData.message);
+              }
+            } catch (e) {
+              console.error("Error parsing SSE:", e);
+            }
+          }
+        }
+      }
+
+      // Combine markdown chunks
+      const fullPaper = markdownChunks.join("");
+      
+      if (!fullPaper) {
+        throw new Error("No paper content received");
+      }
+
+      setGeneratedPaper(fullPaper);
+      setResult({
+        success: true,
+        paper: fullPaper,
+        metadata,
+        paperData,
+      });
+      
+      // Auto-save to files
+      try {
+        await fetch("/api/files/save", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            type: "research-paper",
+            content: fullPaper,
+            title: config.topic || "Untitled Research Paper",
+            metadata: {
+              citationStyle: config.citationStyle,
+              academicLevel: config.academicLevel,
+              ...metadata,
+            },
+          }),
+        });
+        console.log("✅ Research paper auto-saved to files");
+      } catch (error) {
+        console.error("Error auto-saving paper:", error);
+      }
+      
+      setCurrentPhase("Paper generation complete!");
+      setTimeout(() => setShowProgress(false), 2000);
     } catch (error) {
       console.error("Error:", error);
       alert("Failed to generate paper. Please try again.");
@@ -370,10 +413,10 @@ export function ResearchPaperForm() {
                     <h2 className="text-xl font-bold mb-2">{config.topic}</h2>
                     <div className="flex items-center gap-6 text-sm text-muted-foreground mb-3">
                       <div>
-                        <span className="font-semibold text-foreground">{result?.wordCount || 0}</span> words
+                        <span className="font-semibold text-foreground">{result?.metadata?.wordCount || 0}</span> words
                       </div>
                       <div>
-                        <span className="font-semibold text-foreground">{result?.referenceCount || 0}</span> references
+                        <span className="font-semibold text-foreground">{result?.metadata?.paperCount || 0}</span> references
                       </div>
                       <div>
                         <span className="font-semibold text-foreground">{config.citationStyle}</span> style
@@ -412,7 +455,7 @@ export function ResearchPaperForm() {
                   </div>
 
                   {/* Paper Content */}
-                  <div className="p-6 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 20rem)' }}>
+                  <div className="p-6">
                     {isPreviewMode ? (
                       <div className="prose prose-sm dark:prose-invert max-w-none">
                         <ReactMarkdown remarkPlugins={[remarkGfm]}>

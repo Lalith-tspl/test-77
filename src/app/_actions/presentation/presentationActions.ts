@@ -4,7 +4,6 @@ import { type PlateSlide } from "@/components/presentation/utils/parser";
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
 import { type InputJsonValue } from "@prisma/client/runtime/library";
-import { getSupabaseClient } from "../../../lib/supabaseClient";
 
 export async function createPresentation({
   content,
@@ -53,24 +52,6 @@ export async function createPresentation({
         presentation: true,
       },
     });
-
-    // Save to Supabase
-    try {
-      const supabase = getSupabaseClient();
-      await supabase.from("presentations").insert({
-        id: presentation.id,
-        user_id: presentation.userId,
-        title: presentation.title,
-        description: presentation.presentation?.prompt ?? '',
-        theme: presentation.presentation?.theme,
-        template: presentation.presentation?.template ?? '',
-        topic: presentation.presentation?.topic ?? '',
-        target_audience: presentation.presentation?.targetAudience ?? '',
-        presentation_type: presentation.presentation?.presentationType ?? '',
-      });
-    } catch (err) {
-      console.error("Supabase insert error:", err);
-    }
 
     return {
       success: true,
@@ -164,24 +145,6 @@ export async function updatePresentation({
         presentation: true,
       },
     });
-
-    // Upsert to Supabase
-    try {
-      const supabase = getSupabaseClient();
-      await supabase.from("presentations").upsert({
-        id: presentation.id,
-        user_id: presentation.userId,
-        title: presentation.title,
-        description: presentation.presentation?.prompt ?? '',
-        theme: presentation.presentation?.theme,
-        template: presentation.presentation?.template ?? '',
-        topic: presentation.presentation?.topic ?? '',
-        target_audience: presentation.presentation?.targetAudience ?? '',
-        presentation_type: presentation.presentation?.presentationType ?? '',
-      });
-    } catch (err) {
-      console.error("Supabase upsert error:", err);
-    }
 
     return {
       success: true,

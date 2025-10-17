@@ -60,38 +60,15 @@ export async function POST(req: NextRequest) {
         // Format as markdown
         const markdown = MultiAgentResearchService.formatAsMarkdown(report);
 
-        // Send metadata first (small)
-        controller.enqueue(
-          encoder.encode(
-            `data: ${JSON.stringify({
-              type: "metadata",
-              metadata: report.metadata,
-            })}\n\n`
-          )
-        );
-
-        // Send markdown in chunks (avoid SSE size limit)
-        const chunkSize = 50000; // 50KB chunks
-        for (let i = 0; i < markdown.length; i += chunkSize) {
-          const chunk = markdown.slice(i, i + chunkSize);
-          const isLast = i + chunkSize >= markdown.length;
-          
-          controller.enqueue(
-            encoder.encode(
-              `data: ${JSON.stringify({
-                type: "markdown_chunk",
-                chunk,
-                isLast,
-              })}\n\n`
-            )
-          );
-        }
-
-        // Send complete signal
+        // Send complete message with report
         controller.enqueue(
           encoder.encode(
             `data: ${JSON.stringify({
               type: "complete",
+              report: {
+                ...report,
+                markdown,
+              },
             })}\n\n`
           )
         );

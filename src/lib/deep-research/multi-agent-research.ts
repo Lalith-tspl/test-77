@@ -389,40 +389,35 @@ CRITICAL CITATION RULES:
 - DO NOT invent citations that don't exist in the sections
 - Only reference findings "as discussed above" or "as shown in the sections"
 
-Your task: Create a complete research article with these MANDATORY components:
+Create a complete research article by adding:
 
-1. Title
-2. Abstract (300-400 words)
-3. Introduction (400-500 words)  
-4. ALL provided sections EXACTLY as given
-5. Discussion and Synthesis (400-500 words) - REQUIRED
-6. Conclusion (300-400 words) - REQUIRED
+1. A compelling title
+2. An abstract (300-400 words) summarizing all sections
+3. An introduction (400-500 words) providing context
+4. ALL the provided sections (KEEP THEM INTACT - do not summarize)
+5. A discussion section (400-500 words) synthesizing findings
+6. A conclusion (300-400 words)
 
-You MUST follow this EXACT format:
-
+Format:
 # [Title]
 
 ## Abstract
-[Write abstract]
+[Your abstract here]
 
 ## Introduction
-[Write introduction]
+[Your introduction here]
 
-[PASTE ALL PROVIDED SECTIONS HERE]
+[INSERT ALL PROVIDED SECTIONS HERE EXACTLY AS GIVEN]
 
 ## Discussion and Synthesis
-[Write 400-500 word discussion - THIS IS MANDATORY]
+[Your discussion here]
 
-## Conclusion  
-[Write 300-400 word conclusion - THIS IS MANDATORY]
+## Conclusion
+[Your conclusion here]
 
-REQUIREMENTS:
-- You MUST include Discussion and Synthesis section
-- You MUST include Conclusion section
-- Keep all provided sections intact
-- Do NOT skip any sections`;
+CRITICAL: Include ALL provided section content verbatim. Do not shorten or summarize the sections.`;
 
-    const assembled = await this.callCerebras(prompt, 6000); // Increased to ensure completion
+    const assembled = await this.callCerebras(prompt, 3000);
     
     // Validate citations in the assembled report
     const validatedAssembly = this.validateCitations(assembled, allPapers);
@@ -441,27 +436,21 @@ REQUIREMENTS:
     );
     const introduction = introMatch?.[1]?.trim() ?? "";
 
-const discussionMatch = validatedAssembly.match(
-  /##\s+Discussion(?:\s+and\s+Synthesis)?\s+([\s\S]+?)(?=##|$)/i
-);
-const discussion = discussionMatch?.[1]?.trim() ?? "";
-console.log(`📝 Discussion length: ${discussion.length} chars`);
-if (discussion.length === 0) {
-  console.warn("⚠️  Discussion section is empty! LLM may have cut off.");
-}
+    const discussionMatch = validatedAssembly.match(
+      /##\s+Discussion(?:\s+and\s+Synthesis)?\s+([\s\S]+?)(?=##|$)/i
+    );
+    const discussion = discussionMatch?.[1]?.trim() ?? "";
 
-const conclusionMatch = validatedAssembly.match(/##\s+Conclusion\s+([\s\S]+?)(?=##\s+References|$)/i);
-const conclusion = conclusionMatch?.[1]?.trim() ?? "";
-console.log(`📝 Conclusion length: ${conclusion.length} chars`);
-if (conclusion.length === 0) {
-  console.warn("⚠️  Conclusion section is empty! LLM may have cut off.");
-}
+    const conclusionMatch = validatedAssembly.match(
+      /##\s+Conclusion\s+([\s\S]+?)$/i
+    );
+    const conclusion = conclusionMatch?.[1]?.trim() ?? "";
 
-// Build references (allPapers already declared above)
-const references = allPapers.map(
-  (p) =>
-    `${p.citationNum}. ${p.title}. PMID: ${p.pmid}. https://pubmed.ncbi.nlm.nih.gov/${p.pmid}/`
-);
+    // Build references (allPapers already declared above)
+    const references = allPapers.map(
+      (p) =>
+        `${p.citationNum}. ${p.title}. PMID: ${p.pmid}. https://pubmed.ncbi.nlm.nih.gov/${p.pmid}/`
+    );
 
     // Calculate word count
     const fullText = `${abstract} ${introduction} ${sectionsText} ${discussion} ${conclusion}`;

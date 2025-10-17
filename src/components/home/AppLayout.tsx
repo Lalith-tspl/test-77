@@ -300,7 +300,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       </motion.aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-hidden relative">
+      <main className="flex-1 overflow-y-auto relative">
         {/* Top bar for small screens */}
         <div className="h-12 border-b border-border flex items-center px-3 gap-2 md:hidden">
           <button

@@ -159,10 +159,15 @@ export function MedicalEditor() {
       // If AI suggests content, show diff viewer
       if (data.suggestedContent) {
         setOriginalContent(content);
-        // For edit requests, replace content; for add requests, append
-        const newContent = data.suggestedContent.includes("#") || data.suggestedContent.includes("##")
-          ? data.suggestedContent // If it has markdown headers, it's likely a full replacement
-          : content + "\n\n" + data.suggestedContent; // Otherwise append
+        // Determine if this is an add/append request or a full replacement
+        const isAddRequest = userMessage.toLowerCase().includes("add") || 
+                            userMessage.toLowerCase().includes("continue") ||
+                            userMessage.toLowerCase().includes("more");
+        
+        const newContent = isAddRequest 
+          ? content + "\n\n" + data.suggestedContent // Append for add requests
+          : data.suggestedContent; // Replace for edit/rewrite requests
+        
         setSuggestedContent(newContent);
         setShowDiffViewer(true);
       }
@@ -200,6 +205,7 @@ export function MedicalEditor() {
 
       if (data.suggestedContent) {
         setOriginalContent(content);
+        // Quick actions should always append new content
         setSuggestedContent(content + "\n\n" + data.suggestedContent);
         setShowDiffViewer(true);
       }

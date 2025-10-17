@@ -100,10 +100,10 @@ async function getAiAssistance(
       systemPrompt = "You are a medical AI assistant. When asked to edit an introduction, provide a well-structured, engaging introduction for a medical document.";
       userPrompt = `Current document:\n${context}\n\nRequest: ${query}\n\nProvide an improved introduction section. Include background, significance, and objectives. Use markdown formatting with ## Introduction header:`;
     } else if (isAddRequest && context) {
-      // For add/continue requests
+      // For add/continue requests - ONLY generate the NEW content to add
       const contextPreview = context.substring(Math.max(0, context.length - 800));
-      systemPrompt = "You are a medical AI assistant. Generate high-quality medical content that continues or adds to the existing document. Use proper markdown formatting.";
-      userPrompt = `Current document excerpt:\n${contextPreview}\n\nRequest: ${query}\n\nGenerate the requested content in markdown format:`;
+      systemPrompt = "You are a medical AI assistant. Generate ONLY the NEW content requested. Do NOT include existing content. The new content will be APPENDED to the document. Use proper markdown formatting.";
+      userPrompt = `Current document excerpt:\n${contextPreview}\n\nRequest: ${query}\n\nGenerate ONLY the new content to add (do not repeat existing content). This will be appended to the document:`;
     } else if (isAddRequest && !context) {
       // Generate from scratch
       systemPrompt = "You are a medical AI assistant. Generate high-quality medical content based on the request. Use proper markdown formatting with headers, lists, and emphasis.";

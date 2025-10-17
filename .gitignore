@@ -35,3 +35,6 @@ YOUR-ENV-CONFIG.txt
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# generated research reports
+/reports

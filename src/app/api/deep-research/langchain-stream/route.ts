@@ -1,6 +1,9 @@
 import { NextRequest } from "next/server";
 import { auth } from "@/server/auth";
 import { LangChainResearchService } from "@/lib/deep-research/langchain-research";
+import { db } from "@/server/db";
+import { writeFile, mkdir } from "fs/promises";
+import { join } from "path";
 
 export const maxDuration = 300; // 5 minutes
 export const runtime = "nodejs";
@@ -59,6 +62,37 @@ export async function POST(req: NextRequest) {
 
         // Format as markdown
         const markdown = LangChainResearchService.formatAsMarkdown(report);
+
+        // Save to database and file system
+        const reportsDir = join(process.cwd(), "reports");
+        await mkdir(reportsDir, { recursive: true });
+        
+        const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+        const fileName = `${topic.replace(/[^a-z0-9]/gi, "_")}_${timestamp}.md`;
+        const filePath = join(reportsDir, fileName);
+        
+        await writeFile(filePath, markdown, "utf-8");
+
+        // Save to database (optional - don't fail if user doesn't exist)
+        try {
+          const pmidsUsed = report.sections.flatMap(s => s.papers.map(p => p.PMID));
+          await db.deepResearchReport.create({
+            data: {
+              userId: session.user.id!,
+              topic,
+              status: "completed",
+              filePath: fileName,
+              markdown,
+              pmidsUsed,
+              wordCount: report.metadata.wordCount,
+              referenceCount: report.metadata.paperCount,
+            },
+          });
+          console.log("✅ Report saved to database");
+        } catch (dbError) {
+          console.error("⚠️ Failed to save to database (file still saved):", dbError);
+          // Continue - file is already saved
+        }
 
         // Send metadata first (small)
         controller.enqueue(
